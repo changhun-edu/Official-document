@@ -2061,6 +2061,11 @@ body.ann-off #ann-panel { display: none !important; }
   .lic-tbl tr { margin-bottom: .6rem; }
 }
 </style>
+<style>
+/* 학교 연장통 바로가기로 찾아온 자리 표시 */
+.qfind { animation: qfind 1.2s 3; border-radius: 10px; scroll-margin-top: 90px; }
+@keyframes qfind { 0%, 40% { box-shadow: 0 0 0 4px rgba(212,150,10,.5); } 100% { box-shadow: 0 0 0 0 rgba(212,150,10,0); } }
+</style>
 </head>
 <body>
 
@@ -4791,7 +4796,119 @@ renderDrills();
   // ann-panel-0 초기 표시
   const p0 = document.getElementById('ann-panel-0');
   if (p0) p0.style.display = 'block';
+  findOnOpen();
 })();
+
+// ══════════════════════════════════
+// 학교 연장통 바로가기(?q=낱말) — 낱말이 있는 자리를 열고 표시
+// ══════════════════════════════════
+function findOnOpen() {
+  let q = '';
+  try { q = (new URLSearchParams(location.search).get('q') || '').trim(); } catch (e) {}
+  if (!q) return;
+  const norm = t => String(t).toLowerCase().replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  const words = q.split(/\s+/).filter(w => w.length >= 2).sort((a, b) => b.length - a.length);
+  const tries = [norm(q), ...words.map(norm)].filter((w, i, a) => w && a.indexOf(w) === i);
+  let v = 'workflow', n = 1;
+  const land = () => {
+    applyState(v, n, false, true);
+    try { history.replaceState({view:v, step:n}, '', location.pathname); } catch (e) {}
+  };
+  const mark = el => {
+    if (!el) return;
+    setTimeout(() => {
+      el.scrollIntoView({ block: 'center' });
+      el.classList.add('qfind');
+      setTimeout(() => el.classList.remove('qfind'), 4000);
+    }, 200);
+  };
+  const clickTab = (sel, call) => [...document.querySelectorAll(sel)].find(b => (b.getAttribute('onclick') || '').indexOf(call) !== -1);
+  /* 숨은 탭·카드를 바깥부터 차례로 엽니다 */
+  const reveal = el => {
+    const chain = [];
+    for (let x = el; x && x !== document.body; x = x.parentElement) chain.unshift(x);
+    for (const x of chain) {
+      if (/^view-/.test(x.id)) v = x.id.slice(5);
+      if (v === 'workflow' && /^sv\d+$/.test(x.id)) n = +x.id.slice(2);
+    }
+    land();
+    for (const x of chain) {
+      const id = x.id || '', c = x.classList; let m;
+      if ((m = id.match(/^(?:scv|ann-panel-)(\d)$/))) switchScenario(+m[1], document.querySelectorAll('.sc-tab')[+m[1]]);
+      else if (c.contains('rule-section')) showRuleTab(id, clickTab('.rule-tab', "'" + id + "'"));
+      else if ((m = id.match(/^pp-(open|partial|secret)$/))) showPubTab(m[1], document.getElementById('pt-' + m[1]));
+      else if ((m = id.match(/^zp-(.+)$/))) showZone(m[1]);
+      else if ((m = id.match(/^mfp-(\d+)$/))) { const b = clickTab('.min-faq-tab', 'showMinFaq(' + m[1] + ','); if (b) showMinFaq(+m[1], b); }
+      else if ((m = id.match(/^ec-panel-(\d+)$/))) { const b = clickTab('.ec-tab', 'showEndCase(' + m[1] + ','); if (b) showEndCase(+m[1], b); }
+      if (c.contains('rule-card') || /^pt-\d+$/.test(id)) c.add('open');
+      if (c.contains('min-form-tip')) c.add('show');
+      if (x.tagName === 'DETAILS') x.open = true;
+    }
+  };
+  const findIn = (roots, qn) => {
+    for (const root of roots) {
+      if (!root || !norm(root.textContent).includes(qn)) continue;
+      let hit = null;
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      for (let x; (x = walk.nextNode());) if (!/^(SCRIPT|STYLE|SELECT|OPTION|BUTTON)$/.test(x.tagName) && norm(x.textContent).includes(qn)) hit = x;
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const roots = () => ['sv2', 'sv3', 'view-minutes', 'sv1'].map(id => document.getElementById(id));
+
+  for (const qn of tries) {
+    /* ① 사이트 검색 목록에 있는 낱말 → 검색 결과를 누른 것과 같은 자리 */
+    const d = searchDB.find(x => norm(x.tag + ' ' + x.text).includes(qn));
+    if (d) {
+      if (d.target === 'minutes') {
+        v = 'minutes'; land();
+        let h = null;
+        for (const t of tries) if ((h = findIn([document.getElementById('view-minutes')], t))) break;
+        if (h) { reveal(h); mark(h.closest('.min-form-hl, li, tr, p, h3, h4, div') || h); }
+        return;
+      }
+      land();
+      if (d.target === 'purch-online' || d.target === 'purch-offline') {
+        const k = d.target === 'purch-online' ? 2 : 3;
+        switchScenario(k, document.querySelectorAll('.sc-tab')[k]);
+        mark(findIn([document.getElementById('scv' + k), document.getElementById('ann-panel-' + k)], qn) || document.getElementById('scv' + k));
+        return;
+      }
+      n = d.step; land();
+      const card = d.card && document.getElementById(d.card);
+      if (card) { reveal(card); mark(card); }
+      else mark(findIn([document.getElementById('sv' + n)], qn));
+      return;
+    }
+    /* ② 화면에 있는 글 → 그 탭·카드를 열고 표시 */
+    const hit = findIn(roots(), qn);
+    if (hit) { reveal(hit); const box = hit.closest('.rule-card, .ann-col-item, details, li, tr, p, h3, h4, div') || hit; mark(box.offsetParent ? box : (hit.closest('.min-form-hl') || box)); return; }
+    /* ③ 번호 주석(내부결재 등 예시 공문의 해설) */
+    for (const key in ANN_DATA) {
+      const a = ANN_DATA[key];
+      if (!norm([a.title, a.rule, a.bad, a.good, a.badHTML, a.goodHTML].join(' ')).includes(qn)) continue;
+      const k = +(key.match(/^s(\d)/) || [0, 0])[1];
+      land();
+      switchScenario(k, document.querySelectorAll('.sc-tab')[k]);
+      if (typeof annOn !== 'undefined' && !annOn) toggleAnn();
+      openAnn(key);
+      mark(document.getElementById('ann-col-rule-' + k) || document.getElementById('scv' + k));
+      return;
+    }
+    /* ④ 현장 구매 절차 */
+    if (typeof PURCH_STEPS !== 'undefined' && norm(JSON.stringify(PURCH_STEPS)).includes(qn)) {
+      land();
+      switchScenario(3, document.querySelectorAll('.sc-tab')[3]);
+      const h = findIn([document.getElementById('scv3'), document.getElementById('ann-panel-3')], qn);
+      if (h) { reveal(h); mark(h.closest('[id^="pt-"], li, p, div') || h); } else mark(document.getElementById('scv3'));
+      return;
+    }
+  }
+  /* ⑤ 실력 확인 문항에만 있는 낱말 */
+  for (const qn of tries) if (norm(JSON.stringify(QDB)).includes(qn) || norm(document.getElementById('view-quiz').textContent).includes(qn)) { v = 'quiz'; n = 0; land(); return; }
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+}
 </script>
 <footer style="text-align:center;padding:.6rem .75rem;font-size:.72rem;color:rgba(0,0,0,.32);letter-spacing:.3px;border-top:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap;"><span>출처: 2026 올바른 공문서 작성 방법 안내 (전남광주통합특별시교육청)</span><span style="color:rgba(0,0,0,.15);">|</span><span>만든이 2026 최창훈</span></footer>
 <!-- ── 오픈소스 라이선스 고지 ── -->
