@@ -2077,6 +2077,7 @@ body.ann-off #ann-panel { display: none !important; }
   background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px;
   padding: 1.25rem; margin-bottom: 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.05);
 }
+.send-steps div.pt-head { cursor: default; }
 .send-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .send-choices .awp-choice { color: var(--ink); }
 .send-choices .awp-choice.picked { color: #fff; }
@@ -3133,25 +3134,44 @@ body.ann-off #ann-panel { display: none !important; }
     <div class="step-hero sh5">
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.8px;color:var(--muted);margin-bottom:.2rem;">STEP 4</div>
       <h2>보내기</h2>
-      <p>받는 곳에 따라 수신자 지정과 발송 방법이 달라집니다. 문서24에 없는 업체에 보내는 방법도 여기에 있습니다.</p>
+      <p>받는 곳을 고르면 그곳에 맞는 보내는 방법만 나타납니다. 문서24에 없는 업체에 보내는 방법도 여기에 있습니다.</p>
     </div>
 
     <!-- ① 받는 곳 -->
-    <div class="apv-stage-title">① 어디로 보내나요?</div>
+    <div class="apv-stage-title">어디로 보내나요?</div>
     <div class="send-box" id="send-who">
       <div class="send-choices" id="send-choices">
-        <button class="awp-choice" aria-pressed="false" onclick="sendPick('school',this)"><span class="awc-icon">🏫</span><div><div>우리 교육청과 소속 학교</div><div class="awc-desc">본청, 교육지원청, 관내 학교</div></div></button>
-        <button class="awp-choice" aria-pressed="false" onclick="sendPick('public',this)"><span class="awc-icon">🏛️</span><div><div>다른 시도교육청·공공기관</div><div class="awc-desc">시청, 구청, 경찰서, 다른 시도 학교 등</div></div></button>
-        <button class="awp-choice" aria-pressed="false" onclick="sendPick('doc24',this)"><span class="awc-icon">🏢</span><div><div>문서24에 있는 업체·단체</div><div class="awc-desc">[문서24] 탭에서 이름이 검색됨</div></div></button>
-        <button class="awp-choice" aria-pressed="false" onclick="sendPick('none',this)"><span class="awc-icon">📮</span><div><div>문서24에 없는 업체·개인</div><div class="awc-desc">검색되지 않는 업체, 강사, 학부모 등</div></div></button>
+        <button class="awp-choice" data-who="school" aria-pressed="false" onclick="sendPick('school')"><span class="awc-icon">🏫</span><div><div>우리 교육청과 소속 학교</div><div class="awc-desc">본청, 교육지원청, 관내 학교</div></div></button>
+        <button class="awp-choice" data-who="public" aria-pressed="false" onclick="sendPick('public')"><span class="awc-icon">🏛️</span><div><div>다른 시도교육청·공공기관</div><div class="awc-desc">시청, 구청, 경찰서, 다른 시도 학교 등</div></div></button>
+        <button class="awp-choice" data-who="doc24" aria-pressed="false" onclick="sendPick('doc24')"><span class="awc-icon">🏢</span><div><div>문서24에 있는 업체·단체</div><div class="awc-desc">[문서24] 탭에서 이름이 검색됨</div></div></button>
+        <button class="awp-choice" data-who="none" aria-pressed="false" onclick="sendPick('none')"><span class="awc-icon">📮</span><div><div>문서24에 없는 업체·개인</div><div class="awc-desc">검색되지 않는 업체, 강사, 학부모 등</div></div></button>
       </div>
       <div class="send-result" id="send-result" aria-live="polite">
-        <div class="send-result-empty">받는 곳을 누르면 수신자 지정에서 고를 탭을 알려 드립니다.</div>
+        <div class="send-result-empty">받는 곳을 누르면 수신자 지정에서 고를 탭과 보내는 순서가 나타납니다.</div>
       </div>
     </div>
 
-    <!-- ② 문서24에 없을 때 -->
-    <div class="apv-stage-title">② 문서24에 없는 업체라면</div>
+    <!-- 전자발송: 교육청·공공기관·문서24 등록 업체 -->
+    <section class="send-sec" data-for="school public doc24" hidden>
+    <div class="apv-stage-title">전자발송 순서</div>
+    <div class="send-box" id="send-elec">
+      <div class="purch-timeline send-steps">
+        <div class="pt-step open"><div class="pt-dot">1</div><div class="pt-head"><span class="pt-label">수신자 지정</span></div>
+          <div class="pt-body">기안 화면에서 [수신자지정]을 열고 <strong>[<span id="send-elec-tab">조직도</span>]</strong> 탭에서 받는 곳을 골라 <strong>≫</strong> 단추로 옮긴 뒤 [확인]을 누릅니다.
+            <div class="pt-warn" id="send-elec-size">⚠️ 본문과 붙임을 합쳐 <strong>5MB</strong>를 넘으면 보낼 수 없습니다.</div></div></div>
+        <div class="pt-step open"><div class="pt-dot">2</div><div class="pt-head"><span class="pt-label">결재 받기</span></div>
+          <div class="pt-body">결재가 끝난 뒤에는 발신명의를 바꿀 수 없으니 올리기 전에 확인합니다.</div></div>
+        <div class="pt-step open"><div class="pt-dot">3</div><div class="pt-head"><span class="pt-label">발송처리</span></div>
+          <div class="pt-body">발송대기 함에서 문서를 열고 <strong>전자발송</strong>으로 발송처리합니다. 기안할 때 <strong>자동발송</strong>을 골랐다면 결재가 끝나는 대로 나가므로 이 단계는 건너뜁니다.</div></div>
+        <div class="pt-step open"><div class="pt-dot">4</div><div class="pt-head"><span class="pt-label">발송 확인</span></div>
+          <div class="pt-body">내문서함의 <strong>기안한 문서</strong>에서 제대로 나갔는지 확인합니다.</div></div>
+      </div>
+    </div>
+    </section>
+
+    <!-- 비전자발송: 문서24에 없는 업체·개인 -->
+    <section class="send-sec" data-for="none" hidden>
+    <div class="apv-stage-title">문서24에 없을 때 보내는 순서</div>
     <div class="send-box" id="send-nodoc24">
       <div class="pt-progress">
         <span class="pt-progress-text" id="sd-text">0 / 5 완료</span>
@@ -3188,8 +3208,8 @@ body.ann-off #ann-panel { display: none !important; }
       </div>
     </div>
 
-    <!-- ③ 전달 방법 -->
-    <div class="apv-stage-title">③ 무엇으로 전달할까요?</div>
+    <!-- 전달 방법 -->
+    <div class="apv-stage-title">무엇으로 전달할까요?</div>
     <div id="send-how">
       <div class="send-ways">
         <div class="send-way"><h3>📧 이메일</h3><dl>
@@ -3205,8 +3225,11 @@ body.ann-off #ann-panel { display: none !important; }
       <div class="send-law">근거: 「행정업무의 운영 및 혁신에 관한 규정」 제6조 제2항(도달하면 효력 발생), 제16조 제2항(우편·팩스, 중요한 문서는 등기우편 등), 제16조 제3항(행정기관이 아닌 자에게 전자우편 등으로 발신)</div>
     </div>
 
-    <!-- ④ 보내기 전 확인 -->
-    <div class="apv-stage-title">④ 보내기 전 확인</div>
+    </section>
+
+    <!-- 보내기 전 확인 -->
+    <section class="send-sec" data-for="school public" hidden>
+    <div class="apv-stage-title">보내기 전 확인</div>
     <div class="rule-card open" id="rc-presend">
       <div class="rule-card-head" onclick="toggleRC(this.parentElement)">
         <div class="rule-card-title"><span class="rc-badge">발송 전</span> 학교와 교육기관에 보낼 때 살필 것</div>
@@ -3224,6 +3247,7 @@ body.ann-off #ann-panel { display: none !important; }
         <div class="cite">교육청마다 운영 방식이 다를 수 있으니 소속 교육청 지침을 함께 확인하세요.</div>
       </div>
     </div>
+    </section>
 
     <div class="cite blue">K-에듀파인 화면의 이름과 순서는 업데이트에 따라 달라질 수 있습니다.</div>
 
@@ -3639,6 +3663,7 @@ const searchDB = [
   {tag:"회의록 발언요지", text:"발언자 성명 직위. 핵심 중요 내용만. 결정사항 표결내용. 출석서명 확인", step:1, card:null, target:"minutes"},
   {tag:"품의 인터넷 구매", text:"지마켓 아이스크림몰 예스24 견적서. 구매사이트 표시. 견적서 첨부", step:1, card:null, target:"purch-online"},
   {tag:"품의 현장 구매 카드", text:"자체구매 카드사용대장 신용카드사용증빙서. 23시 이후 공휴일 카드 사용. 카드 당일 반납", step:1, card:null, target:"purch-offline"},
+  {tag:"전자발송 순서", text:"수신자 지정 → 결재 → 발송대기 함에서 발송처리 → 발송 확인. 자동발송은 발송처리 생략", step:4, card:"send-elec"},
   {tag:"문서24에 없는 업체", text:"문서24 미등록 미가입 업체 공문 발송. 수기입력 → 결재 → 비전자발송 → 시행문 직접 전달", step:4, card:"send-nodoc24"},
   {tag:"수신자 지정 탭", text:"조직도, 공용그룹, 행안부유통, 문서24, 수기입력. 받는 곳에 따라 고르는 탭", step:4, card:"send-who"},
   {tag:"비전자발송", text:"인편·우편·일반FAX·이메일·기타. 발송처리 후 시행문을 직접 보내야 함", step:4, card:"send-nodoc24"},
@@ -3689,6 +3714,7 @@ function searchGo(step, card, target) {
     setTimeout(() => {
       const el = document.getElementById(card);
       if (!el) return;
+      sendReveal(el);
       // rule-section(rt-*) 안에 있으면 해당 탭 활성화
       const rtId = (typeof CARD_TO_RT !== 'undefined') ? CARD_TO_RT[card] : null;
       if (rtId) {
@@ -3940,6 +3966,7 @@ function gotoGuide() {
     setTimeout(()=>{
       const el=document.getElementById(qGoto.card);
       if (!el) return;
+      sendReveal(el);
       // 작성 규칙의 탭 안에 있는 카드면 그 탭부터 열기
       const rtId=CARD_TO_RT[qGoto.card];
       if (rtId) {
@@ -4452,6 +4479,7 @@ function annGoto(step, card) {
       setTimeout(() => {
         const el = document.getElementById(card);
         if (!el) return;
+        sendReveal(el);
 
         // sv2인 경우 해당 rule-section 탭 활성화
         const rtId = CARD_TO_RT[card];
@@ -4981,28 +5009,41 @@ function showRuleTab(id, btn) {
 const SEND_TABS = ['조직도','공용그룹','지역그룹','개인수신그룹','행안부유통','문서24','수기입력'];
 const SEND_WHO = {
   school: { tab:0, e:true,  desc:'조직도에서 기관을 찾아 추가합니다. 자주 보내는 곳은 수신그룹으로 묶어 두면 편합니다.' },
-  public: { tab:4, e:true,  desc:'공공기관 조직도가 나타납니다. 다른 시도교육청도 여기에서 찾습니다. 본문과 붙임을 합쳐 5MB를 넘지 않게 합니다.' },
-  doc24:  { tab:5, e:true,  desc:'문서24에 등록된 업체·단체를 검색해 추가합니다. 검색되지 않으면 수기입력을 씁니다. 본문과 붙임을 합쳐 5MB를 넘지 않게 합니다.' },
+  public: { tab:4, e:true,  desc:'공공기관 조직도가 나타납니다. 다른 시도교육청도 여기에서 찾습니다.' },
+  doc24:  { tab:5, e:true,  desc:'문서24에 등록된 업체·단체를 검색해 추가합니다.' },
   none:   { tab:6, e:false, desc:'업체는 민간기관, 개인은 민원인을 고르고 이름을 직접 적습니다. 시스템이 보내 주지 않으므로 발송처리한 뒤 시행문을 직접 보내야 합니다.' },
 };
 
-function sendPick(key, btn) {
+// 받는 곳을 고르면 해당하는 구역(.send-sec)만 보이기
+function sendPick(key) {
   const d = SEND_WHO[key];
   document.querySelectorAll('#send-choices .awp-choice').forEach(b => {
-    b.classList.toggle('picked', b === btn);
-    b.setAttribute('aria-pressed', b === btn);
+    const on = b.dataset.who === key;
+    b.classList.toggle('picked', on);
+    b.setAttribute('aria-pressed', on);
   });
+  document.querySelectorAll('.send-sec').forEach(sec => { sec.hidden = !sec.dataset.for.split(' ').includes(key); });
+  document.getElementById('send-elec-tab').textContent = SEND_TABS[d.tab];
+  document.getElementById('send-elec-size').hidden = key === 'school';
+  // 보내기 전 확인: 교육청·학교는 펼치고 공공기관은 접어 둠
+  document.getElementById('rc-presend').classList.toggle('open', key === 'school');
   document.getElementById('send-result').innerHTML = `
     <div class="send-result-cap">수신자 지정에서 고를 탭</div>
     <div class="send-tabs">${SEND_TABS.map((t, i) => `<span class="${i === d.tab ? 'on' : ''}">${t}</span>`).join('')}</div>
     <div class="send-answer">[${SEND_TABS[d.tab]}] 탭 <span class="send-kind ${d.e ? 'e' : 'm'}">${d.e ? '전자발송' : '비전자발송'}</span></div>
     <div class="send-desc">${d.desc}</div>
-    ${key === 'none' ? `<button class="send-link" onclick="sendGoSteps()">보내는 순서 보기 ↓</button>` : ''}`;
+    ${key === 'doc24' ? `<button class="send-link" onclick="sendSwitch()">검색이 안 되나요? 직접 보내는 방법 보기 →</button>` : ''}`;
 }
 
-function sendGoSteps() {
-  const el = document.getElementById('send-nodoc24');
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyTop(), behavior: 'smooth' });
+function sendSwitch() {
+  sendPick('none');
+  document.querySelector('#send-choices [data-who="none"]').focus();
+}
+
+// 검색·퀴즈·바로가기로 숨은 구역에 들어올 때 알맞은 받는 곳을 먼저 고르기
+function sendReveal(el) {
+  const sec = el && el.closest('.send-sec');
+  if (sec && sec.hidden) sendPick(sec.dataset.for.split(' ')[0]);
 }
 
 function sendToggle(btn) {
@@ -5068,6 +5109,7 @@ function findOnOpen() {
     for (const x of chain) {
       const id = x.id || '', c = x.classList; let m;
       if ((m = id.match(/^(?:scv|ann-panel-)(\d)$/))) switchScenario(+m[1], document.querySelectorAll('.sc-tab')[+m[1]]);
+      else if (c.contains('send-sec')) sendReveal(x);
       else if (c.contains('rule-section')) showRuleTab(id, clickTab('.rule-tab', "'" + id + "'"));
       else if ((m = id.match(/^pp-(open|partial|secret)$/))) showPubTab(m[1], document.getElementById('pt-' + m[1]));
       else if ((m = id.match(/^zp-(.+)$/))) showZone(m[1]);
