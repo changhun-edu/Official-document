@@ -442,7 +442,6 @@ nav {
   .step-btn { font-size: .78rem; padding: .45rem .6rem; border-radius: 7px; border: 1.5px solid var(--line); }
   .step-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   .step-btn::after { display: none; }
-  .step-btn:last-child { grid-column: 1 / -1; }
 
   /* 퀴즈 필터바 스크롤 */
   .quiz-filter-bar { overflow-x: auto; flex-wrap: nowrap; padding: .6rem .8rem; }
@@ -860,11 +859,11 @@ body.ann-off #ann-panel { display: none !important; }
 .pt-step {
   position: relative; margin-bottom: .7rem;
   background: var(--paper); border: 1.5px solid var(--line);
-  border-radius: 10px; overflow: hidden; transition: border-color .15s;
+  border-radius: 10px; transition: border-color .15s;
 }
 .pt-step.done { border-color: var(--ok); }
 .pt-dot {
-  position: absolute; left: -1.75rem; top: .7rem;
+  position: absolute; left: calc(-2.2rem - 1.5px); top: .6rem;
   width: 24px; height: 24px; border-radius: 50%;
   background: var(--paper); border: 2px solid var(--line);
   display: flex; align-items: center; justify-content: center;
@@ -2062,8 +2061,62 @@ body.ann-off #ann-panel { display: none !important; }
 }
 </style>
 <style>
+/* ── STEP 4 보내기 ── */
+.send-pre {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+  background: #f0f4ff; border: 1.5px solid #a0b8e0; border-radius: 10px;
+  padding: .75rem 1rem; margin-bottom: 1.25rem; font-size: .84rem; line-height: 1.65;
+}
+.send-link {
+  font-family: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+  background: var(--paper); color: var(--blue); border: 1.5px solid #a0b8e0;
+  border-radius: 8px; padding: .45rem .85rem; transition: background .13s;
+}
+.send-link:hover { background: #e2ebff; }
+.send-box {
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 1.25rem; margin-bottom: 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.send-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.send-choices .awp-choice { color: var(--ink); }
+.send-choices .awp-choice.picked { color: #fff; }
+.send-result { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.send-result-empty { font-size: .82rem; color: var(--muted); text-align: center; padding: .4rem 0; }
+.send-result-cap { font-size: .78rem; font-weight: 700; color: var(--muted); margin-bottom: .45rem; }
+.send-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .85rem; }
+.send-tabs span {
+  font-size: .78rem; padding: .35rem .7rem; border-radius: 6px;
+  border: 1px solid var(--line); color: var(--muted); background: var(--cream);
+}
+.send-tabs span.on { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 700; }
+.send-answer { font-size: .95rem; font-weight: 700; margin-bottom: .3rem; }
+.send-kind { display: inline-block; font-size: .74rem; font-weight: 700; padding: .12rem .5rem; border-radius: 5px; margin-left: .35rem; }
+.send-kind.e { background: #dff5e8; color: #14633c; }
+.send-kind.m { background: #ffe9d6; color: #8a3c00; }
+.send-desc { font-size: .84rem; line-height: 1.75; color: #444; }
+.send-result .send-link { margin-top: .7rem; }
+.send-steps .pt-head { width: 100%; background: none; border: none; font-family: inherit; text-align: left; padding-right: 3rem; }
+.send-steps .pt-check { position: absolute; right: .9rem; top: .62rem; padding: 0; font-family: inherit; }
+.send-steps .pt-body { padding: 0 .9rem .9rem; }
+.send-steps .pt-warn { font-size: .84rem; font-weight: 500; }
+.send-ol { margin: .35rem 0 0 1.3rem; }
+.send-ol li { margin-bottom: .15rem; }
+.send-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: .85rem; }
+.send-way { background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+.send-way h3 { font-size: .95rem; font-weight: 700; margin-bottom: .55rem; }
+.send-way dt { font-size: .74rem; font-weight: 700; color: var(--muted); }
+.send-way dd { font-size: .83rem; line-height: 1.7; margin-bottom: .5rem; }
+.send-way dd:last-child { margin-bottom: 0; }
+.send-law { font-size: .76rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.25rem; }
+.send-pre-table th { width: 8.5rem; white-space: nowrap; }
+.send-pre-table tbody th { background: #f0f2f8; color: var(--ink2); border-bottom: 1px solid var(--line); vertical-align: top; }
+@media (max-width: 720px) {
+  .send-choices, .send-ways { grid-template-columns: 1fr; }
+  .send-box { padding: 1rem; }
+  .send-pre-table th { width: 6.2rem; white-space: normal; }
+}
 /* 학교 연장통 바로가기로 찾아온 자리 표시 */
-.qfind { animation: qfind 1.2s 3; border-radius: 10px; scroll-margin-top: 90px; }
+.qfind { animation: qfind 1.2s 3; border-radius: 10px; scroll-margin-top: 150px; }
 @keyframes qfind { 0%, 40% { box-shadow: 0 0 0 4px rgba(212,150,10,.5); } 100% { box-shadow: 0 0 0 0 rgba(212,150,10,0); } }
 </style>
 </head>
@@ -2107,6 +2160,9 @@ body.ann-off #ann-panel { display: none !important; }
     </button>
     <button class="step-btn" onclick="goStep(3)">
       <span class="step-dot">3</span> 결재 올리기
+    </button>
+    <button class="step-btn" onclick="goStep(4)">
+      <span class="step-dot">4</span> 보내기
     </button>
   </div><!-- /steps-bar-inner -->
   </div>
@@ -2159,7 +2215,7 @@ body.ann-off #ann-panel { display: none !important; }
                 <span class="ann-hotspot" data-ann="s0-indent" onclick="openAnn('s0-indent')" style="flex:1;word-break:keep-all;">2026학년도 현장체험학습 실시 계획을 다음과 같이 수립하여 시행하고자 합니다.<span class="ann-badge">④</span></span>
               </div>
               <div class="ann-bodyline ann-line1 ann-indent1"><span class="ann-vmark">∨∨</span><span class="ann-hotspot" data-ann="s0-items" onclick="openAnn('s0-items')"><span class="ann-sym1">가.<span class="ann-badge">⑤</span></span></span><span class="ann-vmark-h">∨</span>
-                  <span>일시:&nbsp;<span class="ann-hotspot" data-ann="s0-range" onclick="openAnn('s0-range');event.stopPropagation()">2026.&nbsp;10.&nbsp;8.(수)∼10.&nbsp;9.(목)<span class="ann-badge">⑥</span></span></span>
+                  <span>일시:&nbsp;<span class="ann-hotspot" data-ann="s0-range" onclick="openAnn('s0-range');event.stopPropagation()">2026.&nbsp;10.&nbsp;7.(수)∼10.&nbsp;8.(목)<span class="ann-badge">⑥</span></span></span>
               </div>
               <div class="ann-bodyline ann-line1 ann-indent1"><span class="ann-vmark">∨∨</span><span class="ann-sym1">나.</span><span class="ann-vmark-h">∨</span><span>장소:&nbsp;○○ 국립공원</span></div>
               <div class="ann-bodyline ann-line1 ann-indent1"><span class="ann-vmark">∨∨</span><span class="ann-sym1">다.</span><span class="ann-vmark-h">∨</span><span>대상:&nbsp;전교생 325명</span></div>
@@ -2235,7 +2291,7 @@ body.ann-off #ann-panel { display: none !important; }
               <div class="ann-bodyline ann-line1"><span class="ann-sym1">1.</span><span class="ann-vmark">∨</span><span><span class="ann-hotspot" data-ann="s1-colon" onclick="openAnn('s1-colon')">관련:<span class="ann-badge">③</span></span>&nbsp;유초등교육과-1234(<span class="ann-hotspot" data-ann="s1-date" onclick="openAnn('s1-date')">2026.&nbsp;4.&nbsp;2.<span class="ann-badge">④</span></span>)</span></div>
               <div class="ann-bodyline ann-line1" style="margin-top:.3rem;"><span class="ann-sym1b">2.</span><span class="ann-vmark">∨</span><span style="flex:1;">학교폭력 예방교육 실시 결과를 다음과 같이 보고합니다.</span></div>
               <div class="ann-bodyline ann-line1 ann-indent1"><span class="ann-vmark">∨∨</span><span class="ann-hotspot" data-ann="s1-items" onclick="openAnn('s1-items')"><span class="ann-sym1">가.<span class="ann-badge">⑤</span></span></span><span class="ann-vmark-h">∨</span>
-                  <span>교육기간:&nbsp;<span class="ann-hotspot" data-ann="s1-range" onclick="openAnn('s1-range');event.stopPropagation()">2026.&nbsp;3.&nbsp;4.(화)∼3.&nbsp;28.(금)<span class="ann-badge">⑥</span></span></span>
+                  <span>교육기간:&nbsp;<span class="ann-hotspot" data-ann="s1-range" onclick="openAnn('s1-range');event.stopPropagation()">2026.&nbsp;3.&nbsp;4.(수)∼3.&nbsp;27.(금)<span class="ann-badge">⑥</span></span></span>
               </div>
               <div class="ann-bodyline ann-line1 ann-indent1"><span class="ann-vmark">∨∨</span><span class="ann-sym1">나.</span><span class="ann-vmark-h">∨</span><span>교육대상:&nbsp;전교생 325명</span></div>
               <div class="ann-bodyline ann-line1 ann-indent1"><span class="ann-vmark">∨∨</span><span class="ann-sym1">다.</span><span class="ann-vmark-h">∨</span><span>교육내용:&nbsp;학교폭력 예방 및 대처 요령</span></div>
@@ -2401,11 +2457,11 @@ body.ann-off #ann-panel { display: none !important; }
           <div class="cbox bad"><span class="cbox-lbl">❌ 틀린 예</span><code>2. 현장체험학습을 다음과 같이
    실시하고자 합니다.
        다 음
-1. 일시: 2026. 10. 8.(수)
+1. 일시: 2026. 10. 7.(수)
 2. 장소: ○○ 국립공원</code></div>
           <div class="cbox good"><span class="cbox-lbl">✅ 올바른 예</span><div style="font-family:'Noto Serif KR',serif;font-size:.9rem;line-height:1.9;padding:.3rem 0;">
             <div style="display:flex;align-items:baseline;"><span style="flex-shrink:0;">2.&nbsp;</span><div><div>현장체험학습을 다음과 같이</div><div>실시하고자 합니다.</div></div></div>
-            <div style="display:flex;align-items:baseline;padding-left:1.2em;"><span style="flex-shrink:0;">가.&nbsp;</span><span>일시: 2026. 10. 8.(수)</span></div>
+            <div style="display:flex;align-items:baseline;padding-left:1.2em;"><span style="flex-shrink:0;">가.&nbsp;</span><span>일시: 2026. 10. 7.(수)</span></div>
             <div style="display:flex;align-items:baseline;padding-left:1.2em;"><span style="flex-shrink:0;">나.&nbsp;</span><span>장소: ○○ 국립공원</span></div>
           </div></div>
         </div>
@@ -2509,17 +2565,17 @@ body.ann-off #ann-panel { display: none !important; }
         </div>
         <div class="rule-card-body">
           <div class="compare">
-            <div class="cbox bad"><span class="cbox-lbl">❌ 잘못된 예</span><code>2026년 09월 06일 (화)
-2026.09.06
+            <div class="cbox bad"><span class="cbox-lbl">❌ 잘못된 예</span><code>2026년 09월 08일 (화)
+2026.09.08
 오후 4시 14분
 오전 7시 9분
-5. 1 ~ 6. 31
+5. 1 ~ 6. 30
 2026. 1월~3월</code></div>
-            <div class="cbox good"><span class="cbox-lbl">✅ 올바른 예</span><code>2026. 9. 6.(화)
-2026. 9. 6.
+            <div class="cbox good"><span class="cbox-lbl">✅ 올바른 예</span><code>2026. 9. 8.(화)
+2026. 9. 8.
 16:14  ← 24시각제
 07:09  ← 0 붙이기
-5. 1.∼6. 31.
+5. 1.∼6. 30.
 2026. 1.∼2026. 3.</code></div>
           </div>
           <div class="cite">
@@ -2723,7 +2779,7 @@ body.ann-off #ann-panel { display: none !important; }
                   <div class="ec-doc-line ec-muted" style="border-bottom:1px solid #e0e0e0;padding-bottom:.5rem;margin-bottom:.5rem;">제목&nbsp;&nbsp;○○ 계획 안내</div>
                   <div class="ec-doc-line">1.&nbsp;관련:&nbsp;○○교육청-1234(2026.&nbsp;3.&nbsp;4.)</div>
                   <div class="ec-doc-line">2.&nbsp;○○ 계획을 다음과 같이 안내합니다.</div>
-                  <div class="ec-doc-line" style="padding-left:1.5em;">가.&nbsp;일시:&nbsp;2026.&nbsp;5.&nbsp;1.(목)</div>
+                  <div class="ec-doc-line" style="padding-left:1.5em;">가.&nbsp;일시:&nbsp;2026.&nbsp;5.&nbsp;7.(목)</div>
                   <div class="ec-doc-line" style="padding-left:1.5em;">나.&nbsp;장소:&nbsp;본교 강당</div>
                   <div class="ec-blank-row"><span class="ec-blank-icon">↵</span><span class="ec-blank-txt">빈 줄</span></div>
                   <div class="ec-doc-line">
@@ -2847,6 +2903,11 @@ body.ann-off #ann-panel { display: none !important; }
       <div style="font-size:.7rem;font-weight:700;letter-spacing:.8px;color:var(--muted);margin-bottom:.2rem;">STEP 3</div>
       <h2>결재 올리기</h2>
       <p>① 결재선을 정하고 → ② 검토·협조를 이해한 뒤 → ③ 공개 여부를 설정해 상신합니다.</p>
+    </div>
+
+    <div class="send-pre">
+      <span><strong>받는 곳을 정했나요?</strong> 밖으로 나가는 공문은 기안할 때 수신자를 지정한 뒤 결재를 올립니다.</span>
+      <button class="send-link" onclick="goStep(4)">받는 곳별 수신자 지정 보기 →</button>
     </div>
 
     <!-- ① 결재선 정하기 (위저드 펼침, 주인공) -->
@@ -3063,6 +3124,111 @@ body.ann-off #ann-panel { display: none !important; }
 
     <div class="step-nav">
       <button class="btn btn-out" onclick="goStep(2)">← 작성 규칙</button>
+      <button class="btn btn-gold" onclick="goStep(4)">다음: 보내기 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: 보내기 -->
+  <div class="step-view" id="sv4">
+    <div class="step-hero sh5">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.8px;color:var(--muted);margin-bottom:.2rem;">STEP 4</div>
+      <h2>보내기</h2>
+      <p>받는 곳에 따라 수신자 지정과 발송 방법이 달라집니다. 문서24에 없는 업체에 보내는 방법도 여기에 있습니다.</p>
+    </div>
+
+    <!-- ① 받는 곳 -->
+    <div class="apv-stage-title">① 어디로 보내나요?</div>
+    <div class="send-box" id="send-who">
+      <div class="send-choices" id="send-choices">
+        <button class="awp-choice" aria-pressed="false" onclick="sendPick('school',this)"><span class="awc-icon">🏫</span><div><div>우리 교육청과 소속 학교</div><div class="awc-desc">본청, 교육지원청, 관내 학교</div></div></button>
+        <button class="awp-choice" aria-pressed="false" onclick="sendPick('public',this)"><span class="awc-icon">🏛️</span><div><div>다른 시도교육청·공공기관</div><div class="awc-desc">시청, 구청, 경찰서, 다른 시도 학교 등</div></div></button>
+        <button class="awp-choice" aria-pressed="false" onclick="sendPick('doc24',this)"><span class="awc-icon">🏢</span><div><div>문서24에 있는 업체·단체</div><div class="awc-desc">[문서24] 탭에서 이름이 검색됨</div></div></button>
+        <button class="awp-choice" aria-pressed="false" onclick="sendPick('none',this)"><span class="awc-icon">📮</span><div><div>문서24에 없는 업체·개인</div><div class="awc-desc">검색되지 않는 업체, 강사, 학부모 등</div></div></button>
+      </div>
+      <div class="send-result" id="send-result" aria-live="polite">
+        <div class="send-result-empty">받는 곳을 누르면 수신자 지정에서 고를 탭을 알려 드립니다.</div>
+      </div>
+    </div>
+
+    <!-- ② 문서24에 없을 때 -->
+    <div class="apv-stage-title">② 문서24에 없는 업체라면</div>
+    <div class="send-box" id="send-nodoc24">
+      <div class="pt-progress">
+        <span class="pt-progress-text" id="sd-text">0 / 5 완료</span>
+        <div class="pt-progress-bar"><div class="pt-progress-fill" id="sd-fill"></div></div>
+      </div>
+      <div class="purch-timeline send-steps" id="send-steps">
+        <div class="pt-step open" id="sd-0"><div class="pt-dot">1</div>
+          <button class="pt-head" aria-expanded="true" onclick="sendToggle(this)"><span class="pt-label">업체에 문서24 등록 여부 묻기</span></button>
+          <button class="pt-check" aria-label="1단계 완료 표시" aria-pressed="false" onclick="sendCheck(this)"></button>
+          <div class="pt-body">가입했는데 이름이 달라 검색되지 않는 경우가 있습니다. <strong>문서24에 등록한 정확한 이름</strong>을 물어보세요. 자주 거래하는 업체라면 가입을 부탁해 두면 다음부터 전자발송할 수 있습니다.</div></div>
+        <div class="pt-step open" id="sd-1"><div class="pt-dot">2</div>
+          <button class="pt-head" aria-expanded="true" onclick="sendToggle(this)"><span class="pt-label">수신자를 [수기입력]으로 지정</span></button>
+          <button class="pt-check" aria-label="2단계 완료 표시" aria-pressed="false" onclick="sendCheck(this)"></button>
+          <div class="pt-body">기안 화면에서 [수신자지정] → <strong>[수기입력]</strong> 탭을 엽니다.
+            <ol class="send-ol">
+              <li>업체는 <strong>민간기관</strong>, 개인은 <strong>민원인</strong>을 고릅니다.</li>
+              <li><strong>수신자</strong> 칸에 업체 이름을 적습니다. 반드시 채워야 하는 칸입니다.</li>
+              <li>우편으로 보낼 때는 <strong>주소</strong>, 팩스로 보낼 때는 <strong>FAX</strong>도 적어 둡니다. 주소1은 [조회]를 눌러 찾습니다.</li>
+              <li><strong>≫</strong> 단추로 오른쪽 수신자 목록에 옮긴 뒤 <strong>[확인]</strong>을 누릅니다.</li>
+            </ol></div></div>
+        <div class="pt-step open" id="sd-2"><div class="pt-dot">3</div>
+          <button class="pt-head" aria-expanded="true" onclick="sendToggle(this)"><span class="pt-label">결재 받기</span></button>
+          <button class="pt-check" aria-label="3단계 완료 표시" aria-pressed="false" onclick="sendCheck(this)"></button>
+          <div class="pt-body">다른 공문과 똑같이 결재를 받습니다. 결재가 끝나면 발송대기 또는 발송처리 함에 문서가 나타납니다.</div></div>
+        <div class="pt-step open" id="sd-3"><div class="pt-dot">4</div>
+          <button class="pt-head" aria-expanded="true" onclick="sendToggle(this)"><span class="pt-label">[비전자발송]으로 발송처리</span></button>
+          <button class="pt-check" aria-label="4단계 완료 표시" aria-pressed="false" onclick="sendCheck(this)"></button>
+          <div class="pt-body">발송방법에서 <strong>비전자발송</strong>을 고르고, 구분에서 인편·우편·일반FAX·이메일·기타 중 실제로 보낼 방법을 고릅니다.
+            <div class="pt-warn">⚠️ <strong>여기서 끝내면 업체는 공문을 받지 못합니다.</strong> 비전자발송은 시스템이 대신 보내 주지 않습니다.</div></div></div>
+        <div class="pt-step open" id="sd-4"><div class="pt-dot">5</div>
+          <button class="pt-head" aria-expanded="true" onclick="sendToggle(this)"><span class="pt-label">시행문을 직접 보내고 회신 받기</span></button>
+          <button class="pt-check" aria-label="5단계 완료 표시" aria-pressed="false" onclick="sendCheck(this)"></button>
+          <div class="pt-body">발송처리 후 만들어진 <strong>시행문</strong>을 내려받거나 출력해 관인을 확인하고 보냅니다. 공문은 상대에게 도달해야 효력이 생기므로 "잘 받았습니다"라는 회신을 받아 두세요.</div></div>
+      </div>
+    </div>
+
+    <!-- ③ 전달 방법 -->
+    <div class="apv-stage-title">③ 무엇으로 전달할까요?</div>
+    <div id="send-how">
+      <div class="send-ways">
+        <div class="send-way"><h3>📧 이메일</h3><dl>
+          <dt>알맞은 때</dt><dd>일정 안내, 협조 요청, 자료 요청 등 일반 공문</dd>
+          <dt>주의할 점</dt><dd>개인 메일이 아닌 <strong>업무용 메일</strong>로 보냅니다. 개인정보가 든 파일은 암호를 걸고 암호는 따로 알려 줍니다.</dd></dl></div>
+        <div class="send-way"><h3>📠 우편·팩스</h3><dl>
+          <dt>알맞은 때</dt><dd>상대가 종이 문서를 원하거나 이메일을 쓰기 어려울 때</dd>
+          <dt>주의할 점</dt><dd>팩스는 보낸 뒤 <strong>전화로 수신을 확인</strong>합니다. 일반우편은 받았다는 증거가 남지 않습니다.</dd></dl></div>
+        <div class="send-way"><h3>📮 등기우편</h3><dl>
+          <dt>알맞은 때</dt><dd>계약 해지, 하자보수 요구, 대금 관련 통보처럼 <strong>다툼이 생길 수 있는 문서</strong></dd>
+          <dt>주의할 점</dt><dd>등기번호와 영수증을 문서와 함께 보관합니다.</dd></dl></div>
+      </div>
+      <div class="send-law">근거: 「행정업무의 운영 및 혁신에 관한 규정」 제6조 제2항(도달하면 효력 발생), 제16조 제2항(우편·팩스, 중요한 문서는 등기우편 등), 제16조 제3항(행정기관이 아닌 자에게 전자우편 등으로 발신)</div>
+    </div>
+
+    <!-- ④ 보내기 전 확인 -->
+    <div class="apv-stage-title">④ 보내기 전 확인</div>
+    <div class="rule-card open" id="rc-presend">
+      <div class="rule-card-head" onclick="toggleRC(this.parentElement)">
+        <div class="rule-card-title"><span class="rc-badge">발송 전</span> 학교와 교육기관에 보낼 때 살필 것</div>
+        <span class="rc-chevron">›</span>
+      </div>
+      <div class="rule-card-body">
+        <table class="mon-table send-pre-table"><tbody>
+          <tr><th>꼭 보내야 하나</th><td>단순 알림·홍보·행사 안내는 <strong>공문게시판</strong>에 올립니다. 개인정보가 든 문서는 게시하지 않습니다.</td></tr>
+          <tr><th>받는 곳</th><td>반드시 필요한 기관에만 보냅니다.</td></tr>
+          <tr><th>보내는 날</th><td><strong>수요일은 공문 없는 날</strong>입니다. 긴급 사안과 공문게시는 예외입니다.</td></tr>
+          <tr><th>보고 기일</th><td>휴일을 빼고 <strong>5일 이상</strong> 줍니다. 긴급 사안은 예외입니다.</td></tr>
+          <tr><th>해당 없는 곳</th><td>"보고생략" 또는 "해당사항 없음으로 간주" 문구를 넣습니다.</td></tr>
+          <tr><th>자료 요청</th><td>자료집계시스템으로 받을 수 있는 자료는 공문으로 따로 요청하지 않습니다.</td></tr>
+        </tbody></table>
+        <div class="cite">교육청마다 운영 방식이 다를 수 있으니 소속 교육청 지침을 함께 확인하세요.</div>
+      </div>
+    </div>
+
+    <div class="cite blue">K-에듀파인 화면의 이름과 순서는 업데이트에 따라 달라질 수 있습니다.</div>
+
+    <div class="step-nav">
+      <button class="btn btn-out" onclick="goStep(3)">← 결재 올리기</button>
       <button class="btn btn-ink" onclick="showView('quiz')">📝 퀴즈로 실력 확인</button>
     </div>
   </div>
@@ -3266,6 +3432,7 @@ body.ann-off #ann-panel { display: none !important; }
       <button class="qf-btn" onclick="qFilter('term',this)">📖 용어</button>
       <button class="qf-btn" onclick="qFilter('tag',this)">🏷️ 성격 표시제</button>
       <button class="qf-btn" onclick="qFilter('apv',this)">✒️ 결재</button>
+      <button class="qf-btn" onclick="qFilter('send',this)">📤 보내기</button>
       <button class="qf-btn" onclick="qFilter('mon',this)">🔍 모니터링</button>
     </div>
 
@@ -3440,7 +3607,7 @@ function simUpdate() {
 // 검색 데이터
 // ══════════════════════════════════
 const searchDB = [
-  {tag:"날짜 표기", text:"연·월·일 글자 대신 마침표. 월·일 앞 0 생략. 2026. 9. 6.(화)", step:2, card:"rc-date"},
+  {tag:"날짜 표기", text:"연·월·일 글자 대신 마침표. 월·일 앞 0 생략. 2026. 9. 8.(화)", step:2, card:"rc-date"},
   {tag:"시간 표기", text:"24시각제 사용. 오후 4시 → 16:14. 오전 시간도 앞에 0 붙이기. 07:09", step:2, card:"rc-date"},
   {tag:"물결표", text:"물결표 ∼ 앞뒤에 붙여 씁니다. 15:00∼17:00. 키보드 ~ 사용 금지", step:2, card:"rc-date"},
   {tag:"금액", text:"345천원 금지. 345,000원. 금13,560원(금일만삼천오백육십원). 단위 명사 띄어쓰기 296억 원", step:2, card:"rc-num"},
@@ -3449,17 +3616,17 @@ const searchDB = [
   {tag:"쌍점", text:"원장: 김갑동 — 앞 붙이고 뒤 1타 띄움. 붙임 다음 쌍점 없이 2타 띄움", step:2, card:"rc-punct"},
   {tag:"낫표", text:"법령 이름은 홑낫표 「초·중등교육법」. 가운뎃점 융·복합. 장차관·시도는 붙임", step:2, card:"rc-punct"},
   {tag:"공문 성격 표시제", text:"제목 앞에 [제출][협조][안내][긴급][참석][설문][보고][이첩] 표기", step:2, card:"rc-tag"},
-  {tag:"수요일 공문없는 날", text:"매주 수요일 공문 발송·보고 금지. 긴급 사안·공문게시는 예외", step:3, card:null},
-  {tag:"공문게시제", text:"단순 알림·홍보·행사 안내는 공문게시판으로. 개인정보 포함 문서는 제외", step:3, card:null},
+  {tag:"수요일 공문없는 날", text:"매주 수요일 공문 발송·보고 금지. 긴급 사안·공문게시는 예외", step:4, card:"rc-presend"},
+  {tag:"공문게시제", text:"단순 알림·홍보·행사 안내는 공문게시판으로. 개인정보 포함 문서는 제외", step:4, card:"rc-presend"},
   {tag:"붙임 끝 표기", text:"붙임: 금지. 붙임  계획서 1부.  끝. 10쪽 이상이면 [요약] 첨부", step:2, card:"rc-attach"},
   {tag:"수신자 표기", text:"○○초등학교(교장). 기관장 직위 + 담당 부서 직위 괄호 안에", step:1, card:null},
   {tag:"결재 전결 대결", text:"결재: 기관장 직접. 전결: 위임받은 자. 대결: 부재 시 직무대리. 대결 후 중요문서 사후보고", step:3, card:"rc-review"},
   {tag:"검토 협조", text:"검토: 수직적 합의. 협조: 수평적 합의. 다른 부서 기관의 합의", step:3, card:"rc-review"},
-  {tag:"보고생략", text:"해당 없을 시 보고생략 또는 해당사항 없음으로 간주 문구 기재", step:1, card:null},
+  {tag:"보고생략", text:"해당 없을 시 보고생략 또는 해당사항 없음으로 간주 문구 기재", step:4, card:"rc-presend"},
   {tag:"이상 초과 미만", text:"이상·이하는 기준 포함. 초과·미만은 기준 미포함. 외 10명은 총 11명", step:2, card:"rc-terms"},
-  {tag:"제출 기한", text:"보고기일 5일 이상 확보 (휴일 제외). 긴급 사안 제외", step:3, card:null},
-  {tag:"수신처 적정성", text:"반드시 필요한 기관에만 발송. 파급 범위 본문 하단 명시", step:3, card:null},
-  {tag:"모니터링 관점표", text:"10가지: 자율성보장, 자료집계활용, 공문게시, 이해도, 중복, 간소화, 기한, 수신처, 보고횟수, 기타", step:3, card:null},
+  {tag:"제출 기한", text:"보고기일 5일 이상 확보 (휴일 제외). 긴급 사안 제외", step:4, card:"rc-presend"},
+  {tag:"수신처 적정성", text:"반드시 필요한 기관에만 발송", step:4, card:"rc-presend"},
+  {tag:"모니터링 관점", text:"자료집계 활용, 공문게시, 보고 기한, 수신처 등 보내기 전에 살필 것", step:4, card:"rc-presend"},
   {tag:"다음 아래 금지", text:"다음과 같이 다음에 다음 아래를 소제목으로 다시 쓰지 않습니다. 바로 항목으로 연결", step:1, card:"rc-nobelow"},
   {tag:"종결어미", text:"발송 문서는 합니다 단정형. 내부결재는 하고자 합니다 의지형. 협조는 바랍니다", step:1, card:"rc-ending"},
   {tag:"성격 표시제 권장", text:"제목 앞 계획 안내 보고 협조 긴급 참석 설문 이첩 표기. 법적 의무 아닌 권장사항", step:2, card:"rc-tag"},
@@ -3472,6 +3639,10 @@ const searchDB = [
   {tag:"회의록 발언요지", text:"발언자 성명 직위. 핵심 중요 내용만. 결정사항 표결내용. 출석서명 확인", step:1, card:null, target:"minutes"},
   {tag:"품의 인터넷 구매", text:"지마켓 아이스크림몰 예스24 견적서. 구매사이트 표시. 견적서 첨부", step:1, card:null, target:"purch-online"},
   {tag:"품의 현장 구매 카드", text:"자체구매 카드사용대장 신용카드사용증빙서. 23시 이후 공휴일 카드 사용. 카드 당일 반납", step:1, card:null, target:"purch-offline"},
+  {tag:"문서24에 없는 업체", text:"문서24 미등록 미가입 업체 공문 발송. 수기입력 → 결재 → 비전자발송 → 시행문 직접 전달", step:4, card:"send-nodoc24"},
+  {tag:"수신자 지정 탭", text:"조직도, 공용그룹, 행안부유통, 문서24, 수기입력. 받는 곳에 따라 고르는 탭", step:4, card:"send-who"},
+  {tag:"비전자발송", text:"인편·우편·일반FAX·이메일·기타. 발송처리 후 시행문을 직접 보내야 함", step:4, card:"send-nodoc24"},
+  {tag:"이메일 우편 등기", text:"외부 업체에 이메일, 팩스, 등기우편으로 전달. 계약 해지·하자보수 요구는 등기", step:4, card:"send-how"},
 ];
 
 function openSearch(e) {
@@ -3529,9 +3700,9 @@ function searchGo(step, card, target) {
         });
         if (tabBtn) showRuleTab(rtId, tabBtn);
       }
-      el.classList.add('open');
+      if (el.classList.contains('rule-card')) el.classList.add('open');
       setTimeout(() => {
-        const top = el.getBoundingClientRect().top + window.scrollY - 70;
+        const top = el.getBoundingClientRect().top + window.scrollY - stickyTop();
         window.scrollTo({ top, behavior: 'smooth' });
       }, 100);
     }, 100);
@@ -3559,6 +3730,12 @@ document.addEventListener('click', e => {
 // URL 해시 → 상태 파싱
 // 상태를 실제로 화면에 적용 (히스토리 push 없이)
 // 단계 버튼 활성화 — 버튼의 goStep(n) 값을 읽어 맞추므로 단계 번호가 바뀌어도 안전
+// 위에 고정된 메뉴·단계 막대의 높이 (이 아래로 스크롤 위치를 맞춤)
+function stickyTop() {
+  const bar = document.querySelector('.steps-bar');
+  return 56 + (bar ? bar.offsetHeight : 0) + 50;
+}
+
 function setStepBtn(n) {
   document.querySelectorAll('.step-btn').forEach((b, i) => {
     const m = (b.getAttribute('onclick') || '').match(/goStep\((\d+)\)/);
@@ -3658,8 +3835,8 @@ function clReset() {
 // 퀴즈
 // ══════════════════════════════════
 const QDB = [
-  {cat:'date',catL:'📅 날짜·시간',q:'다음 중 올바른 날짜 표기는?',opts:['2026년 09월 06일 (화)','2026.09.06(화)','2026. 9. 6.(화)','2026. 09. 06. (화)'],a:2,exp:'월·일 앞의 0은 생략합니다. 연·월·일 글자 대신 마침표를 찍고, 요일은 마침표 뒤 괄호 안에 넣습니다. → 2026. 9. 6.(화)',goto:{step:2,card:'rc-date'}},
-  {cat:'date',catL:'📅 날짜·시간',q:'"2026년 11월 1일 금요일"의 올바른 공문서 표기는?',opts:['2026. 11. 01.(금)','2026. 11. 1.(금)','2026.11.1(금)','2026년 11월 1일(금)'],a:1,exp:'월, 일 앞 0을 표기하지 않습니다. → 2026. 11. 1.(금)',goto:{step:2,card:'rc-date'}},
+  {cat:'date',catL:'📅 날짜·시간',q:'다음 중 올바른 날짜 표기는?',opts:['2026년 09월 08일 (화)','2026.09.08(화)','2026. 9. 8.(화)','2026. 09. 08. (화)'],a:2,exp:'월·일 앞의 0은 생략합니다. 연·월·일 글자 대신 마침표를 찍고, 요일은 마침표 뒤 괄호 안에 넣습니다. → 2026. 9. 8.(화)',goto:{step:2,card:'rc-date'}},
+  {cat:'date',catL:'📅 날짜·시간',q:'"2026년 11월 6일 금요일"의 올바른 공문서 표기는?',opts:['2026. 11. 06.(금)','2026. 11. 6.(금)','2026.11.6(금)','2026년 11월 6일(금)'],a:1,exp:'월, 일 앞 0을 표기하지 않습니다. → 2026. 11. 6.(금)',goto:{step:2,card:'rc-date'}},
   {cat:'date',catL:'📅 날짜·시간',q:'기간 표기로 올바른 것은?',opts:['5. 1 ~ 6. 30','5. 1.~6. 30.','5. 1.∼6. 30.','5월 1일∼6월 30일'],a:2,exp:'물결표(∼)는 앞뒤에 붙여 씁니다. 키보드 ~ 대신 문자표의 ∼를 사용합니다.',goto:{step:2,card:'rc-date'}},
   {cat:'date',catL:'📅 날짜·시간',q:'"오후 4시 14분"의 올바른 시간 표기는?',opts:['4:14','16:14','오후 4:14','16시 14분'],a:1,exp:'24시각제를 사용합니다. 오후 4시 → 16시. → 16:14',goto:{step:2,card:'rc-date'}},
   {cat:'date',catL:'📅 날짜·시간',q:'"오전 7시 9분"의 올바른 시간 표기는?',opts:['7:9','7:09','07:09','07:9'],a:2,exp:'오전 시간도 앞에 0을 붙입니다. 분이 한 자리여도 0을 붙입니다. → 07:09',goto:{step:2,card:'rc-date'}},
@@ -3679,14 +3856,17 @@ const QDB = [
   {cat:'term',catL:'📖 용어',q:'"3월 31일 이전까지 제출"에서 3월 31일 포함 여부는?',opts:['포함된다','포함되지 않는다','경우에 따라 다르다','사용하면 안 된다'],a:0,exp:'"이전"·"이후"는 기준 일시를 포함합니다. "전"·"후"는 포함하지 않습니다.',goto:{step:2,card:'rc-terms'}},
   {cat:'tag',catL:'🏷️ 성격 표시제',q:'공문 성격 표시의 주된 이유는?',opts:['법적 의무','수신자가 할 일을 즉시 파악하게 하기 위해','문서 번호 대신 사용','결재자에게 우선순위 전달'],a:1,exp:'공문 성격 표시제는 수신자가 공문을 열기 전에 해야 할 일을 신속히 파악하도록 돕기 위한 제도입니다.',goto:{step:2,card:'rc-tag'}},
   {cat:'tag',catL:'🏷️ 성격 표시제',q:'"[제출]"과 "[협조]"의 차이는?',opts:['[제출]은 선택, [협조]는 의무','[제출]은 100% 제출 필요, [협조]는 선택적 판단','둘 다 동일한 의미','[협조]는 교육청 내부에만 사용'],a:1,exp:'[제출]은 반드시 회신이 필요한 공문, [협조]는 학교가 선택적으로 판단하는 협조 요청 공문입니다.',goto:{step:2,card:'rc-tag'}},
-  {cat:'tag',catL:'🏷️ 성격 표시제',q:'수요일에 공문을 발송할 수 있는 경우는?',opts:['중요한 내용이면 가능','매월 첫째 수요일은 예외','긴급 사안이거나 공문게시인 경우','교육감 승인이 있는 경우'],a:2,exp:'수요일 공문없는 날에도 긴급 사안(재해·재난 등)이거나 공문게시인 경우는 가능합니다.',goto:{step:2,card:null}},
+  {cat:'tag',catL:'🏷️ 성격 표시제',q:'수요일에 공문을 발송할 수 있는 경우는?',opts:['중요한 내용이면 가능','매월 첫째 수요일은 예외','긴급 사안이거나 공문게시인 경우','교육감 승인이 있는 경우'],a:2,exp:'수요일 공문없는 날에도 긴급 사안(재해·재난 등)이거나 공문게시인 경우는 가능합니다.',goto:{step:4,card:'rc-presend'}},
   {cat:'tag',catL:'🏷️ 성격 표시제',q:'붙임 문서가 12쪽일 때 올바른 처리는?',opts:['그대로 첨부','붙임 불가, 본문에 포함','[요약] 문서를 별도 첨부','3개 파일로 나눠 첨부'],a:2,exp:'붙임이 10쪽 이상이면 반드시 [요약] 문서를 별도로 첨부해야 합니다.',goto:{step:2,card:'rc-attach'}},
-  {cat:'tag',catL:'🏷️ 성격 표시제',q:'해당 없는 학교를 위해 공문에 넣어야 할 문구는?',opts:['해당 사항 검토 바람','보고생략 또는 해당사항 없음으로 간주','미제출 시 책임을 질 것','수신처 참조'],a:1,exp:'해당 없을 시 "보고생략" 또는 "해당사항 없음으로 간주" 문구를 기재해야 합니다.',goto:{step:1,card:null}},
+  {cat:'tag',catL:'🏷️ 성격 표시제',q:'해당 없는 학교를 위해 공문에 넣어야 할 문구는?',opts:['해당 사항 검토 바람','보고생략 또는 해당사항 없음으로 간주','미제출 시 책임을 질 것','수신처 참조'],a:1,exp:'해당 없을 시 "보고생략" 또는 "해당사항 없음으로 간주" 문구를 기재해야 합니다.',goto:{step:4,card:'rc-presend'}},
   {cat:'apv',catL:'✒️ 결재',q:'전결(傳決)의 올바른 설명은?',opts:['기관장이 직접 결재','출장 중 결재권자 대신 결재','기관장으로부터 결재권을 위임받은 자가 하는 결재','검토자가 대신 서명'],a:2,exp:'전결은 기관장으로부터 업무 내용에 따라 결재권을 위임받은 보조기관·업무담당자가 행하는 결재입니다.',goto:{step:3,card:null}},
   {cat:'apv',catL:'✒️ 결재',q:'대결 후 중요 문서에 대해 해야 할 일은?',opts:['즉시 폐기','결재권자에게 사후 보고','재결재를 받는다','아무것도 안 해도 된다'],a:1,exp:'대결한 문서 중 내용이 중요하다고 판단되는 문서는 결재권자에게 사후 보고해야 합니다.',goto:{step:3,card:null}},
   {cat:'apv',catL:'✒️ 결재',q:'검토(수직)와 협조(수평)의 차이로 올바른 것은?',opts:['검토는 다른 부서, 협조는 같은 부서','검토는 같은 부서 상하 간, 협조는 다른 부서·기관 간','둘 다 같은 개념','협조는 외부기관에만 해당'],a:1,exp:'검토는 소속 보조기관 간 수직적 합의, 협조는 다른 부서나 기관과의 수평적 합의입니다.',goto:{step:3,card:'rc-review'}},
-  {cat:'mon',catL:'🔍 모니터링',q:'자료집계시스템으로 받을 수 있는 자료를 공문으로 요청하면?',opts:['효율적인 방법','모니터링 지적 대상','법적으로 문제없다','교육청 정책에 따라 다르다'],a:1,exp:'자료집계시스템으로 받을 수 있는 자료를 별도 공문으로 요청하면 모니터링 관점표 2번 항목에서 지적됩니다.',goto:{step:1,card:null}},
-  {cat:'mon',catL:'🔍 모니터링',q:'보고 기일을 며칠 이상 확보해야 하는가? (휴일 제외, 긴급 사안 제외)',opts:['3일 이상','5일 이상','7일 이상','10일 이상'],a:1,exp:'긴급 상황이 아닌 경우 보고기일을 최소 5일 이상(휴일 제외) 확보해야 합니다.',goto:{step:3,card:null}},
+  {cat:'mon',catL:'🔍 모니터링',q:'자료집계시스템으로 받을 수 있는 자료를 공문으로 요청하면?',opts:['효율적인 방법','모니터링 지적 대상','법적으로 문제없다','교육청 정책에 따라 다르다'],a:1,exp:'자료집계시스템으로 받을 수 있는 자료를 별도 공문으로 요청하면 모니터링 관점표 2번 항목에서 지적됩니다.',goto:{step:4,card:'rc-presend'}},
+  {cat:'mon',catL:'🔍 모니터링',q:'보고 기일을 며칠 이상 확보해야 하는가? (휴일 제외, 긴급 사안 제외)',opts:['3일 이상','5일 이상','7일 이상','10일 이상'],a:1,exp:'긴급 상황이 아닌 경우 보고기일을 최소 5일 이상(휴일 제외) 확보해야 합니다.',goto:{step:4,card:'rc-presend'}},
+  {cat:'send',catL:'📤 보내기',q:'문서24에 없는 업체에 공문을 보낼 때 수신자 지정에서 고를 탭은?',opts:['조직도','행안부유통','문서24','수기입력'],a:3,exp:'문서24에 등록되지 않은 업체는 [수기입력] 탭에서 이름과 정보를 직접 적습니다.',goto:{step:4,card:'send-nodoc24'}},
+  {cat:'send',catL:'📤 보내기',q:'K-에듀파인에서 비전자발송으로 발송처리한 다음 할 일은?',opts:['시스템이 보내므로 할 일이 없다','시행문을 이메일·우편 등으로 직접 보낸다','결재를 다시 받는다','문서24에 다시 등록한다'],a:1,exp:'비전자발송은 시스템이 대신 보내 주지 않습니다. 시행문을 내려받거나 출력해 직접 보내야 합니다.',goto:{step:4,card:'send-nodoc24'}},
+  {cat:'send',catL:'📤 보내기',q:'업체에 계약 해지를 통보하는 공문을 우편으로 보낼 때 알맞은 방법은?',opts:['일반우편','등기우편','문자 메시지','전화 통보'],a:1,exp:'내용이 중요한 문서를 우편 등으로 보낼 때는 등기우편처럼 보낸 사실을 증명할 수 있는 방법을 씁니다.',goto:{step:4,card:'send-how'}},
 ];
 
 let qList=[], qIdx=0, qScore=0, qAnswered=false, qGoto=null;
@@ -3759,7 +3939,16 @@ function gotoGuide() {
   if (qGoto.card) {
     setTimeout(()=>{
       const el=document.getElementById(qGoto.card);
-      if (el) { el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+      if (!el) return;
+      // 작성 규칙의 탭 안에 있는 카드면 그 탭부터 열기
+      const rtId=CARD_TO_RT[qGoto.card];
+      if (rtId) {
+        const btn=[...document.querySelectorAll('.rule-tab')].find(b=>(b.getAttribute('onclick')||'').includes("'"+rtId+"'"));
+        showRuleTab(rtId,btn);
+      }
+      if (el.classList.contains('rule-card')) el.classList.add('open');
+      const top=el.getBoundingClientRect().top+window.scrollY-stickyTop();
+      window.scrollTo({top,behavior:'smooth'});
     },150);
   }
 }
@@ -3847,7 +4036,7 @@ const ANN_DATA = {
         <span class="indent-content" style="color:#ff9090;">다음과 같이 시행하고자 합니다. ❌</span>
       </div>
       <div class="indent-line" style="margin-top:.3rem;">
-        <span class="indent-num">1.&nbsp;</span><span class="indent-content" style="color:#ff9090;">일시: 2026. 10. 8. &nbsp;← 1.이 두 번!</span>
+        <span class="indent-num">1.&nbsp;</span><span class="indent-content" style="color:#ff9090;">일시: 2026. 10. 7. &nbsp;← 1.이 두 번!</span>
       </div>
       <div class="indent-line">
         <span class="indent-num">2.&nbsp;</span><span class="indent-content" style="color:#ff9090;">장소: ○○ 국립공원 &nbsp;← 2.도 두 번!</span>
@@ -3869,7 +4058,7 @@ const ANN_DATA = {
       </div>
       <div class="indent-line" style="margin-top:.3rem;">
         <span class="indent-pad" style="display:inline-block;width:1.05em;"></span><span class="indent-bar"></span>
-        <span class="indent-content" style="color:#90d0ff;">가.&nbsp;일시: 2026. 10. 8.(수)</span>
+        <span class="indent-content" style="color:#90d0ff;">가.&nbsp;일시: 2026. 10. 7.(수)</span>
       </div>
       <div class="indent-line">
         <span class="indent-pad" style="display:inline-block;width:1.05em;"></span><span class="indent-bar"></span>
@@ -3881,8 +4070,8 @@ const ANN_DATA = {
   's0-range': {
     num:'⑥', title:'기간·물결표',
     rule:'물결표(∼)는 앞뒤에 <strong>붙여</strong> 씁니다. 키보드 ~ ❌ → 문자표 ∼ ✅',
-    bad:'2026. 10. 8.(수) ~ 10. 9.(목)',
-    good:'2026. 10. 8.(수)∼10. 9.(목)',
+    bad:'2026. 10. 7.(수) ~ 10. 8.(목)',
+    good:'2026. 10. 7.(수)∼10. 8.(목)',
     goto:{step:2,card:'rc-date'}
   },
   's0-items': {
@@ -3929,7 +4118,7 @@ const ANN_DATA = {
     rule:'수신란에 <strong>기관장 직위(수신명)</strong>을 쓰고, 괄호 안에 <strong>업무 처리 부서 직위</strong>를 기재합니다.',
     bad:'○○교육지원청',
     good:'○○교육장(○○과장)',
-    goto:null
+    goto:{step:4,card:'send-who'}
   },
   's1-tag': {
     num:'②', title:'공문 성격 표시제 <span style="font-size:.72rem;background:rgba(212,150,10,.2);color:var(--gold-l);border-radius:4px;padding:.1rem .4rem;margin-left:.3rem;">권장사항</span>',
@@ -3957,8 +4146,8 @@ const ANN_DATA = {
   's1-range': {
     num:'⑥', title:'기간·물결표',
     rule:'물결표(∼)는 앞뒤에 <strong>붙여</strong> 씁니다. 키보드 ~ ❌ → 문자표 ∼ ✅',
-    bad:'2026. 3. 4.(화) ~ 3. 28.(금)',
-    good:'2026. 3. 4.(화)∼3. 28.(금)',
+    bad:'2026. 3. 4.(수) ~ 3. 27.(금)',
+    good:'2026. 3. 4.(수)∼3. 27.(금)',
     goto:{step:2,card:'rc-date'}
   },
   's1-items': {
@@ -4034,7 +4223,7 @@ const ANN_DATA = {
 const PURCH_STEPS = [
   { title:'품의 등록', desc:'K-에듀파인에 품의를 등록합니다. 제목 앞에 <strong>[자체구매]</strong>를 표시하고, 개요에 <strong>구입 방법: 현장 방문 자체구매</strong>를 명시합니다.' },
   { title:'카드사용대장 작성 후 카드 수령', desc:'행정실에서 <strong>카드사용대장</strong>을 작성하고 카드를 수령합니다.' },
-  { title:'물품 구매 (카드 결제)', desc:'현장에서 카드로 결제합니다.', warn:'⭐ <strong>23:00 이후 또는 공휴일(주말)</strong>에 불가피하게 카드를 사용할 경우 반드시 개요에 표기하세요. (사용내역 학교홈페이지 공개)<br>예) 2026. 11. 11. ○○○ 행사참석으로 공휴일 카드 사용' },
+  { title:'물품 구매 (카드 결제)', desc:'현장에서 카드로 결제합니다.', warn:'⭐ <strong>23:00 이후 또는 공휴일(주말)</strong>에 불가피하게 카드를 사용할 경우 반드시 개요에 표기하세요. (사용내역 학교홈페이지 공개)<br>예) 2026. 11. 14.(토) ○○○ 행사참석으로 주말 카드 사용' },
   { title:'신용카드사용증빙서 작성·제출', desc:'카드 사용 후 <strong>신용카드사용증빙서</strong>를 작성·복사하여 제출합니다. 카드전표에 <strong>사용자 성명을 정자로 서명</strong>합니다.', cert:true },
   { title:'카드 당일 반납', desc:'카드는 <strong>사용 당일 반납</strong>이 원칙입니다. 「카드사용대장」 작성 후 반납합니다.' },
 ];
@@ -4292,7 +4481,7 @@ function annGoto(step, card) {
         // 타겟 카드 열기 + 스크롤
         el.classList.add('open');
         setTimeout(() => {
-          const top = el.getBoundingClientRect().top + window.scrollY - 70;
+          const top = el.getBoundingClientRect().top + window.scrollY - stickyTop();
           window.scrollTo({ top, behavior: 'smooth' });
         }, 100);
       }, 400);
@@ -4786,6 +4975,50 @@ function showRuleTab(id, btn) {
   if (btn) btn.classList.add('on');
 }
 
+// ══════════════════════════════════
+// STEP 4 보내기
+// ══════════════════════════════════
+const SEND_TABS = ['조직도','공용그룹','지역그룹','개인수신그룹','행안부유통','문서24','수기입력'];
+const SEND_WHO = {
+  school: { tab:0, e:true,  desc:'조직도에서 기관을 찾아 추가합니다. 자주 보내는 곳은 수신그룹으로 묶어 두면 편합니다.' },
+  public: { tab:4, e:true,  desc:'공공기관 조직도가 나타납니다. 다른 시도교육청도 여기에서 찾습니다. 본문과 붙임을 합쳐 5MB를 넘지 않게 합니다.' },
+  doc24:  { tab:5, e:true,  desc:'문서24에 등록된 업체·단체를 검색해 추가합니다. 검색되지 않으면 수기입력을 씁니다. 본문과 붙임을 합쳐 5MB를 넘지 않게 합니다.' },
+  none:   { tab:6, e:false, desc:'업체는 민간기관, 개인은 민원인을 고르고 이름을 직접 적습니다. 시스템이 보내 주지 않으므로 발송처리한 뒤 시행문을 직접 보내야 합니다.' },
+};
+
+function sendPick(key, btn) {
+  const d = SEND_WHO[key];
+  document.querySelectorAll('#send-choices .awp-choice').forEach(b => {
+    b.classList.toggle('picked', b === btn);
+    b.setAttribute('aria-pressed', b === btn);
+  });
+  document.getElementById('send-result').innerHTML = `
+    <div class="send-result-cap">수신자 지정에서 고를 탭</div>
+    <div class="send-tabs">${SEND_TABS.map((t, i) => `<span class="${i === d.tab ? 'on' : ''}">${t}</span>`).join('')}</div>
+    <div class="send-answer">[${SEND_TABS[d.tab]}] 탭 <span class="send-kind ${d.e ? 'e' : 'm'}">${d.e ? '전자발송' : '비전자발송'}</span></div>
+    <div class="send-desc">${d.desc}</div>
+    ${key === 'none' ? `<button class="send-link" onclick="sendGoSteps()">보내는 순서 보기 ↓</button>` : ''}`;
+}
+
+function sendGoSteps() {
+  const el = document.getElementById('send-nodoc24');
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyTop(), behavior: 'smooth' });
+}
+
+function sendToggle(btn) {
+  btn.setAttribute('aria-expanded', btn.closest('.pt-step').classList.toggle('open'));
+}
+
+function sendCheck(btn) {
+  const done = btn.closest('.pt-step').classList.toggle('done');
+  btn.textContent = done ? '✓' : '';
+  btn.setAttribute('aria-pressed', done);
+  const all = document.querySelectorAll('#send-steps .pt-step').length;
+  const cnt = document.querySelectorAll('#send-steps .pt-step.done').length;
+  document.getElementById('sd-text').textContent = cnt + ' / ' + all + ' 완료';
+  document.getElementById('sd-fill').style.width = Math.round(cnt / all * 100) + '%';
+}
+
 // ── 초기화 ──
 clLoad();
 renderDrills();
@@ -4817,8 +5050,8 @@ function findOnOpen() {
   const mark = el => {
     if (!el) return;
     setTimeout(() => {
-      el.scrollIntoView({ block: 'center' });
       el.classList.add('qfind');
+      el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * .6 ? 'start' : 'center' });
       setTimeout(() => el.classList.remove('qfind'), 4000);
     }, 200);
   };
@@ -4840,7 +5073,7 @@ function findOnOpen() {
       else if ((m = id.match(/^zp-(.+)$/))) showZone(m[1]);
       else if ((m = id.match(/^mfp-(\d+)$/))) { const b = clickTab('.min-faq-tab', 'showMinFaq(' + m[1] + ','); if (b) showMinFaq(+m[1], b); }
       else if ((m = id.match(/^ec-panel-(\d+)$/))) { const b = clickTab('.ec-tab', 'showEndCase(' + m[1] + ','); if (b) showEndCase(+m[1], b); }
-      if (c.contains('rule-card') || /^pt-\d+$/.test(id)) c.add('open');
+      if (c.contains('rule-card') || /^(pt|sd)-\d+$/.test(id)) c.add('open');
       if (c.contains('min-form-tip')) c.add('show');
       if (x.tagName === 'DETAILS') x.open = true;
     }
@@ -4855,7 +5088,7 @@ function findOnOpen() {
     }
     return null;
   };
-  const roots = () => ['sv2', 'sv3', 'view-minutes', 'sv1'].map(id => document.getElementById(id));
+  const roots = () => ['sv2', 'sv3', 'sv4', 'view-minutes', 'sv1'].map(id => document.getElementById(id));
 
   for (const qn of tries) {
     /* ① 사이트 검색 목록에 있는 낱말 → 검색 결과를 누른 것과 같은 자리 */
@@ -4998,6 +5231,10 @@ function findOnOpen() {
           <tr>
             <th>서식 &middot; 용어</th>
             <td>행정업무운영 편람 (행정안전부), 기록물 관리지침 (국가기록원)</td>
+          </tr>
+          <tr>
+            <th>발송 절차</th>
+            <td>K-에듀파인 문서관리 사용자교육자료 (한국교육학술정보원)</td>
           </tr>
           <tr>
             <th>법령</th>
